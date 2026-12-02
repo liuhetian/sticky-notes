@@ -3,6 +3,7 @@ import { DAY, FILE_ID_RE, fileKind } from '../src/shared/constants';
 import { gcj02ToWgs84, isAmapShortLink, mapUrl, parseAppleMapsUrl, parseAmapTarget, parseCoords, tileAt } from '../src/shared/geo';
 import { fileIdTime, newFileId } from '../src/shared/ids';
 import { itemBase, mergePatch } from '../src/shared/items';
+import { sizeOf } from '../src/shared/layout';
 import type { Item } from '../src/shared/schema';
 import { addRef, dropRef, parseRef, refLink, refsIn } from '../src/shared/refs';
 import { withDescendants, type Wire } from '../src/web/features/links/model';
@@ -204,5 +205,28 @@ describe('图片卡还是文件卡', () => {
   it('只看扩展名：网页、快捷指令、聊天记录拆包一个规则', () => {
     expect(['a.PNG', 'IMG_1.heic', 'x.webp'].map(fileKind)).toEqual(['image', 'image', 'image']);
     expect(['a.svg', 'a.pdf', '没有扩展名'].map(fileKind)).toEqual(['file', 'file', 'file']);
+  });
+});
+
+describe('便利贴的估算尺寸', () => {
+  const note = (text: string) => sizeOf({ type: 'note', text });
+  const wide = [
+    '| 日期 | 事项 | 负责人 | 备注 | 状态 |',
+    '| --- | --- | --- | --- | --- |',
+    '| 12月3日 | 去医院复查带上上次的检查报告 | 牛牛 | 记得空腹，早上八点前到 | 待办 |',
+  ].join('\n');
+
+  it('普通长文字最宽 420，带表格的放宽到 720', () => {
+    expect(note('很长的一行字'.repeat(20)).w).toBe(420);
+    expect(note(wide).w).toBeGreaterThan(420);
+    expect(note(wide).w).toBeLessThanOrEqual(720);
+  });
+
+  it('小表格不会因为是表格就变宽', () => {
+    expect(note('| 菜 | 价 |\n|:-:|--:|\n| 葱 | 2 |').w).toBe(240);
+  });
+
+  it('只有分割线 --- 不算表格', () => {
+    expect(note('上面\n---\n' + '很长的一行字'.repeat(20)).w).toBe(420);
   });
 });

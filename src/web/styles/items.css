@@ -2,8 +2,9 @@
 .item { position: absolute; width: 240px; touch-action: none; user-select: none; -webkit-user-select: none; transform: rotate(var(--rot, 0deg)); transition: transform .18s ease, box-shadow .18s ease; }
 .item:hover, .item.editing { z-index: 9000 !important; transform: rotate(0deg) translateY(-2px); box-shadow: var(--shadow-up); }
 .item.dragging { z-index: 9999 !important; transform: rotate(0deg) scale(1.03); box-shadow: var(--shadow-up); transition: none; cursor: grabbing; }
-/* 便利贴的宽度跟着内容走：短的还是 240，一行字多了就变宽，最宽 420，再长才换行 */
+/* 便利贴的宽度跟着内容走：短的还是 240，一行字多了就变宽，最宽 420，再长才换行；带表格的放宽到 720，表格排得开。和 shared/layout.ts 的 sizeOf 对应 */
 .note { width: fit-content; min-width: 240px; max-width: 420px; padding: 22px 18px 10px; border-radius: 3px 3px 16px 3px; background: var(--yellow); box-shadow: var(--shadow); cursor: grab; }
+.note:has(table) { max-width: 720px; }
 .note.editing { min-width: 340px; }
 /* 便利贴的颜色：卡片和冲突弹窗里的预览共用 */
 .note.pink, .note-preview.pink { background: var(--pink); } .note.blue, .note-preview.blue { background: var(--blue); } .note.green, .note-preview.green { background: var(--green); }

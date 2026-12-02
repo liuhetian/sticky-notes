@@ -24,14 +24,22 @@ const FIXED: Record<Exclude<ItemType, 'note'>, Size> = {
 /** 刚新建、正在写的便利贴（编辑框比显示时高） */
 export const NEW_NOTE: Size = { w: 240, h: 200 };
 
+/** 便利贴最宽多少（和 items.css 的 .note、.note:has(table) 对应）：带表格的放宽，表格排得开 */
+const NOTE_MAX = 420;
+const NOTE_TABLE_MAX = 720;
+/** markdown 表格的分隔行，比如 `| --- | :-: |`：只有竖线、横线、冒号和空格。`---` 分割线没有竖线，不算 */
+const isTableRule = (line: string) => /^[\s|:-]+$/.test(line) && line.includes('|') && line.includes('-');
+
 /**
- * 卡片大概多大（和样式对应）。便利贴宽度跟着最长的一行走：最窄 240、最宽 420，一个汉字约 17px、左右留白共 36；
- * 再按这个宽度估行数，正文最高 440
+ * 卡片大概多大（和样式对应）。便利贴宽度跟着最长的一行走：最窄 240、最宽 420（带表格的 720），一个汉字约 17px、左右留白共 36；
+ * 表格按原文估，`| ` 大致抵得上单元格的留白和边框。再按这个宽度估行数，正文最高 440
  */
 export function sizeOf(it: { type: ItemType; text?: string }): Size {
   if (it.type !== 'note') return FIXED[it.type];
-  const rows = (it.text ?? '').split('\n').map(weight);
-  const w = Math.round(Math.min(420, Math.max(240, 36 + Math.max(0, ...rows) * 17)));
+  const src = (it.text ?? '').split('\n');
+  const rows = src.map(weight);
+  const max = src.some(isTableRule) ? NOTE_TABLE_MAX : NOTE_MAX;
+  const w = Math.round(Math.min(max, Math.max(240, 36 + Math.max(0, ...rows) * 17)));
   const perLine = (w - 36) / 17;
   const lines = rows.reduce((n, r) => n + Math.max(1, Math.ceil(r / perLine)), 0);
   return { w, h: 62 + Math.min(440, 28 * Math.max(2, lines)) };
