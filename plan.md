@@ -1,6 +1,6 @@
-# 本次改动计划：白板上限、身份、地址整理、给 AI 的接口和文档
+# 牛牛便利贴的设计需求
 
-写于 2026-11-16。需求已经写进 `docs/requirements.md`（以它为准），这里是背景和要做的事，供新开上下文实现。动手前先读 `docs/requirements.md` 和 `README.md`；平台上实测出来的限制见 `docs/dev.md` 的「平台的坑」。
+写于 2026-11-16，是开发本项目的设计需求：背景和要做的事。功能和规则的细节以 `docs/requirements.md` 为准。动手前先读 `docs/requirements.md` 和 `README.md`；平台上实测出来的限制见 `docs/dev.md` 的「平台的坑」。
 
 ## 背景
 
