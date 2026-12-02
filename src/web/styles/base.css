@@ -7,45 +7,264 @@
   --accent: #d9822b;
   --shadow: 0 1px 2px rgba(60, 45, 20, .06), 0 8px 22px rgba(60, 45, 20, .10);
   --shadow-up: 0 3px 6px rgba(60, 45, 20, .08), 0 20px 44px rgba(60, 45, 20, .18);
-  --yellow: #fff2a8; --pink: #ffdbe4; --blue: #d6ebff; --green: #dbf4d3; --purple: #e9e0fe; --orange: #ffe2bf; --white: #fdfdfb;
+  --yellow: #fff2a8;
+  --pink: #ffdbe4;
+  --blue: #d6ebff;
+  --green: #dbf4d3;
+  --purple: #e9e0fe;
+  --orange: #ffe2bf;
+  --white: #fdfdfb;
   /* 同一种颜色深一点：色块按钮、小地图上的便利贴；白板图标里的便利贴也用这几种（BoardIcons.tsx 里写死了一份） */
-  --yellow-d: #f6d955; --pink-d: #f5a6bc; --blue-d: #8cc2f3; --green-d: #9bd78b; --purple-d: #bea8f3; --orange-d: #f5b26a; --white-d: #d9d6cf;
+  --yellow-d: #f6d955;
+  --pink-d: #f5a6bc;
+  --blue-d: #8cc2f3;
+  --green-d: #9bd78b;
+  --purple-d: #bea8f3;
+  --orange-d: #f5b26a;
+  --white-d: #d9d6cf;
+
+  /* 字 */
+  --ink-soft: #5b564c; /* 次要的字：没选中的白板、文件名 */
+  --tool: #5d574b; /* 图标按钮、操作栏按钮 */
+  --note-ink: #3a3326; /* 便利贴正文 */
+  --accent-ink: #9a5a12; /* 链接，悬停时变成强调色的字 */
+  --error: #c0392b; /* 出错、快到点 */
+  --danger: #b83a2e; /* 删除这类操作 */
+  --danger-bg: #fde8e5;
+  --danger-bg-light: #fdeeec;
+  --danger-line: #f1b8b0;
+  /* 悬停、浮层 */
+  --hover: #f2eee5; /* 图标按钮、操作栏按钮 */
+  --side-hover: #f1ede3; /* 侧栏、弹窗（--side 底色）上的 */
+  --menu-hover: #f4efe4; /* 菜单项 */
+  --line-hover: #d6cdb9;
+  --accent-bg: rgba(217, 130, 43, .08); /* 拉框、小地图上的视野框 */
+  --float-bg: rgba(255, 255, 255, .95); /* 浮在白板上的操作栏、缩放 */
+  --shadow-float: 0 4px 16px rgba(0, 0, 0, .12), 0 0 0 1px rgba(0, 0, 0, .04);
+  --shadow-edge: 0 1px 2px rgba(0, 0, 0, .05), 0 0 0 1px var(--line); /* 一圈细边：选中的白板、左上角的名字 */
+  /* 连线：画在卡片底下的，和压在照片上那段（深一点） */
+  --wire: #a2957a;
+  --wire-strong: #8a7c60;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
   font-family: 'LXGW WenKai Screen', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
-* { box-sizing: border-box; }
-html, body, #app { margin: 0; height: 100%; background: var(--paper); }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.ic { display: inline-flex; }
-.ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.splash { height: 100%; display: grid; place-items: center; animation: breathe 1.4s ease-in-out infinite; }
-.splash-err { height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; }
-.splash .logo { width: 64px; height: 64px; }
-@keyframes breathe { 50% { opacity: .4; transform: scale(.92); } }
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  background: var(--paper);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.ic {
+  display: inline-flex;
+  & svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.splash {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  animation: breathe 1.4s ease-in-out infinite;
+  & .logo {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.splash-err {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: .4;
+    transform: scale(.92);
+  }
+}
+
 /* 自己画的滚动条（ui/Scroll）：细、暖色，鼠标放上去变粗 */
-.os-theme-paper { box-sizing: border-box; --os-size: 10px; --os-padding-perpendicular: 2px; --os-padding-axis: 4px; --os-track-border-radius: 99px; --os-handle-border-radius: 99px; --os-handle-min-size: 28px; --os-handle-interactive-area-offset: 4px; --os-handle-perpendicular-size: 55%; --os-handle-perpendicular-size-hover: 100%; --os-handle-perpendicular-size-active: 100%; --os-handle-bg: rgba(60, 45, 20, .25); --os-handle-bg-hover: rgba(60, 45, 20, .4); --os-handle-bg-active: rgba(60, 45, 20, .5); }
+.os-theme-paper {
+  box-sizing: border-box;
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+  --os-track-border-radius: 99px;
+  --os-handle-border-radius: 99px;
+  --os-handle-min-size: 28px;
+  --os-handle-interactive-area-offset: 4px;
+  --os-handle-perpendicular-size: 55%;
+  --os-handle-perpendicular-size-hover: 100%;
+  --os-handle-perpendicular-size-active: 100%;
+  --os-handle-bg: rgba(60, 45, 20, .25);
+  --os-handle-bg-hover: rgba(60, 45, 20, .4);
+  --os-handle-bg-active: rgba(60, 45, 20, .5);
+}
 
 /* ── 登录 ── */
-.login-page { height: 100%; display: grid; place-items: center; padding: 24px; background: radial-gradient(#d8cfbd 1.2px, transparent 1.4px) 0 0 / 24px 24px, var(--paper); }
-.login-card { position: relative; width: min(88vw, 340px); padding: 38px 28px 24px; text-align: center; background: var(--yellow); border-radius: 3px 3px 18px 3px; box-shadow: var(--shadow-up); transform: rotate(-1.4deg); }
-.login-card::before { content: ''; position: absolute; top: -11px; left: 50%; width: 88px; height: 24px; margin-left: -44px; background: rgba(255, 255, 255, .6); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); transform: rotate(-3deg); }
-.login-logo { display: block; width: 64px; height: 64px; margin: 0 auto; }
-.login-card h1 { margin: 8px 0 2px; font-size: 30px; letter-spacing: 2px; }
-.login-sub { margin: 0 0 22px; color: #8a7b4f; }
-.login-card input, .login-pick { width: 100%; padding: 11px 14px; font: inherit; font-size: 16px; outline: none; border: 1.5px solid rgba(0, 0, 0, .12); border-radius: 10px; background: rgba(255, 255, 255, .7); color: inherit; }
-.login-card input:focus, .login-pick:focus-visible, .login-pick[data-state='open'] { border-color: var(--accent); background: #fff; }
+.login-page {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(#d8cfbd 1.2px, transparent 1.4px) 0 0 / 24px 24px, var(--paper);
+}
+
+.login-card {
+  position: relative;
+  width: min(88vw, 340px);
+  padding: 38px 28px 24px;
+  text-align: center;
+  background: var(--yellow);
+  border-radius: 3px 3px 18px 3px;
+  box-shadow: var(--shadow-up);
+  transform: rotate(-1.4deg);
+  &::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 88px;
+    height: 24px;
+    margin-left: -44px;
+    background: rgba(255, 255, 255, .6);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    transform: rotate(-3deg);
+  }
+}
+
+.login-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+}
+
+.login-card h1 {
+  margin: 8px 0 2px;
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+.login-sub {
+  margin: 0 0 22px;
+  color: #8a7b4f;
+}
+
+.login-card input,
+.login-pick {
+  width: 100%;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 16px;
+  outline: none;
+  border: 1.5px solid rgba(0, 0, 0, .12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .7);
+  color: inherit;
+}
+
+.login-card input:focus,
+.login-pick:focus-visible,
+.login-pick[data-state='open'] {
+  border-color: var(--accent);
+  background: #fff;
+}
+
 /* 「我是谁」：自己画的下拉框，弹出的列表和右键菜单一个样子 */
-.login-pick { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; text-align: left; cursor: pointer; }
-.login-pick[data-placeholder] { color: rgba(0, 0, 0, .4); }
-.login-pick-arrow { color: #8a7b4f; transform: rotate(90deg); transition: transform .15s; }
-.login-pick[data-state='open'] .login-pick-arrow { transform: rotate(-90deg); }
+.login-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  text-align: left;
+  cursor: pointer;
+  &[data-placeholder] {
+    color: rgba(0, 0, 0, .4);
+  }
+}
+
+.login-pick-arrow {
+  color: #8a7b4f;
+  transform: rotate(90deg);
+  transition: transform .15s;
+}
+
+.login-pick[data-state='open'] .login-pick-arrow {
+  transform: rotate(-90deg);
+}
+
 /* 跟登录卡片斜一样的角度，看着是从框里掉出来的 */
-.login-pick-menu { width: var(--radix-select-trigger-width); font-size: 16px; rotate: -1.4deg; transform-origin: var(--radix-select-content-transform-origin); }
-.login-pick-menu .mi { padding: 9px 12px; }
-.login-pick-menu .mi[data-state='checked'] { font-weight: 600; }
-.login-pick-menu .mi-hint { color: var(--accent); }
-.login-card button[type='submit'] { width: 100%; margin-top: 12px; padding: 11px; font-size: 16px; letter-spacing: 4px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; }
-.login-err { min-height: 1.4em; margin: 10px 0 0; color: #c0392b; }
+.login-pick-menu {
+  width: var(--radix-select-trigger-width);
+  font-size: 16px;
+  rotate: -1.4deg;
+  transform-origin: var(--radix-select-content-transform-origin);
+  & .mi {
+    padding: 9px 12px;
+  }
+  & .mi[data-state='checked'] {
+    font-weight: 600;
+  }
+  & .mi-hint {
+    color: var(--accent);
+  }
+}
+
+.login-card button[type='submit'] {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px;
+  font-size: 16px;
+  letter-spacing: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.login-err {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: var(--error);
+}
