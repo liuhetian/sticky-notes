@@ -31,7 +31,20 @@ description: "牛牛便利贴的部署与日常维护：各部分部署在哪、
 | `COOKIE_SECRET` | **只在项目环境变量里**，建项目时随机生成（`scripts/setup.ts:36`） | 签登录 cookie；本机没有副本，项目删了重建就换新的，所有设备重新登录 |
 | 各人的 `密码#名字` | 各自 iPhone 的快捷指令里 | 快捷指令 |
 
-`.env` 的字段表在 `README.md`「命令」一节。
+`.env` 不进 git，脚本自己读，不用手动导出环境变量。里面要有：
+
+| 变量 | 用途 |
+|---|---|
+| `COS_SECRET_ID` / `COS_SECRET_KEY` | 主账号密钥，只在本机脚本里用 |
+| `CLIP_COS_BUCKET` / `CLIP_COS_REGION` | 存文件的桶 |
+| `CLIP_COS_SECRET_ID` / `CLIP_COS_SECRET_KEY` | 只管这个桶的子账号 `clip`，线上边缘函数用的就是它 |
+| `SITE_PASSWORD`（可选） | 共用密码，哪里都能用；不写就沿用项目里已有的 |
+| `AI_PASSWORD`（可选） | AI 的密码，只能调 `/api/ai/` 下的接口 |
+| `NAMES` | 名字映射，比如 `banana:香蕉,niuniu:牛牛,ai:AI,dami:大米`；请求带的名字必须在这里 |
+| `WEB_NAMES`（可选） | 登录页可选的名字，比如 `banana,niuniu`；不写就是全部 |
+| `WIKI_ROOT`（可选） | test-wiki 的位置，默认兄弟目录 `../test-wiki` |
+
+`smoke`、`backup`、`wipe` 以 `NAMES` 里第一个名字的身份调接口。脚本和快捷指令的请求头是 `X-Password: 密码#名字`。
 
 ## 命令
 
