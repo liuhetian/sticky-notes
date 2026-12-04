@@ -160,6 +160,14 @@ export function BoardView({ board, boards, actions, upload }: {
     for (const it of items) if (it.type === 'location') void enrichLocation(actions, board.id, it);
   }, [items, inTrash, actions, board.id]);
 
+  // ── 打开白板时就在的卡片不放出场动画（不然几十张一起跳）；之后才出现的放一次 ──
+  const known = useRef<Set<string> | null>(null);
+  const fresh = useRef(new Set<string>());
+  if (!isPending) {
+    if (!known.current) known.current = new Set(items.map((it) => it.id));
+    else for (const it of items) if (!known.current.has(it.id)) { known.current.add(it.id); fresh.current.add(it.id); }
+  }
+
   const ctxItem = ctx.item ? items.find((i) => i.id === ctx.item) : undefined;
   const ctxWire = ctx.link ? linking.wires.find((w) => w.key === ctx.link) : undefined;
 
@@ -236,7 +244,7 @@ export function BoardView({ board, boards, actions, upload }: {
                     bounds={world} canDrag={!hand} scale={s} selected={selected.has(it.id)} onShiftClick={toggleSelect}
                     onGroupDrag={movedWith(it.id).size > 1 ? onGroupDrag : undefined}
                     groupOffset={group?.ids.has(it.id) ? group : undefined}
-                    spotlight={lit === it.id} onSpotlightEnd={endSpot} />
+                    spotlight={lit === it.id} onSpotlightEnd={endSpot} fresh={fresh.current.has(it.id)} />
                 ))}
                 {uploads.map((u) => <UploadingCard key={u.id} {...u} />)}
                 {create.draft && (

@@ -1,5 +1,6 @@
 // 左侧白板标签：可以收起成一条窄栏（只剩图标），状态记在本机；左下角是设置、说明、退出
 import clsx from 'clsx';
+import { useEffect, useRef } from 'react';
 import { FAULTS, TRASH, isSystemBoard } from '@/shared/constants';
 import type { Board } from '@/shared/schema';
 import type { Actions } from '../../state/actions';
@@ -24,8 +25,11 @@ export function Sidebar({ boards, current, onSwitch, actions, renaming, setRenam
   const faults = faultsStore.use() ? boards.find((b) => b.id === FAULTS) : undefined;
   const collapsed = sidebarCollapsedStore.use();
   const toggle = () => sidebarCollapsedStore.set(!collapsed);
+  // 手机上白板标签横着排、能左右滑：切过去以后把当前这块滚进视野（电脑上本来就看得见，不会动）
+  const side = useRef<HTMLElement>(null);
+  useEffect(() => { side.current?.querySelector('.tab.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [current]);
   return (
-    <aside className={clsx('side', collapsed && 'collapsed')}>
+    <aside ref={side} className={clsx('side', collapsed && 'collapsed')}>
       <div className="brand">
         <Logo className="brand-logo" /><span className="brand-name">牛牛便利贴</span>
         <IconButton name={collapsed ? 'panelOpen' : 'panelClose'} title={collapsed ? '展开侧栏' : '收起侧栏'} className="side-toggle" onClick={toggle} />

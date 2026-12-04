@@ -13,7 +13,7 @@ import { countTasks } from '@/shared/todo';
 import { expiringSoon, fmtDay, isRinging, remain, rotFor } from '../../lib/format';
 import type { Actions, PatchOpt } from '../../state/actions';
 import { useNames } from '../../state/queries';
-import { editStore } from '../../state/stores';
+import { editStore, leavingStore } from '../../state/stores';
 import { Icon, IconButton } from '../../ui/Icon';
 import { LocationBody } from '../location/LocationBody';
 import { FileLikeBody } from './FileBodies';
@@ -43,11 +43,13 @@ type Props = {
   /** 正跟着一起动时，白板算好的位移 */
   groupOffset?: { dx: number; dy: number };
   spotlight?: boolean;
+  /** 打开白板以后才出现的（刚建的、别的设备刚放上来的）：放一次「贴上去」的动画 */
+  fresh?: boolean;
   /** 高亮一直闪，鼠标移上来就停 */
   onSpotlightEnd?: () => void;
 };
 
-export const ItemCard = memo(function ItemCard({ item, boardId, boards, actions, mobile, bounds, canDrag, scale, selected, onShiftClick, onGroupDrag, groupOffset, spotlight, onSpotlightEnd }: Props) {
+export const ItemCard = memo(function ItemCard({ item, boardId, boards, actions, mobile, bounds, canDrag, scale, selected, onShiftClick, onGroupDrag, groupOffset, spotlight, fresh, onSpotlightEnd }: Props) {
   const inTrash = boardId === TRASH;
   const [editing, setEditing] = useState(false);
   // 右键菜单点了「编辑」「改名」：只有被点的那张会重渲染
@@ -57,6 +59,7 @@ export const ItemCard = memo(function ItemCard({ item, boardId, boards, actions,
     editStore.set(null);
     setEditing(true);
   }, [editRequested]);
+  const leaving = leavingStore.useSelect((ids) => ids.has(item.id));
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const [z, setZ] = useState(0);
   const draggedAt = useRef(0);
@@ -98,7 +101,7 @@ export const ItemCard = memo(function ItemCard({ item, boardId, boards, actions,
     <div
       {...gesture}
       data-id={item.id}
-      className={clsx('item', item.type, item.type === 'note' && item.color, { editing, dragging: !!drag || !!groupOffset, spotlight, ringing, selected })}
+      className={clsx('item', item.type, item.type === 'note' && item.color, { editing, dragging: !!drag || !!groupOffset, spotlight, ringing, selected, fresh, leaving })}
       style={style}
       // 点到谁谁就到最上面；use-gesture 自己也要 onPointerDown，两个都调
       onPointerDown={(e) => { setZ(++topZ); if (spotlight) onSpotlightEnd?.(); gesture.onPointerDown?.(e); }}

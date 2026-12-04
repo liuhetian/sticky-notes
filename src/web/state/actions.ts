@@ -8,7 +8,7 @@ import { itemBase, mergePatch } from '@/shared/items';
 import type { Board, CreateItem, Item, MoveItem, PatchItem, Reminder } from '@/shared/schema';
 import { ApiError, api, drain, serverNow, unwrap } from '../api/client';
 import { qk } from './queries';
-import { conflictStore, meStore } from './stores';
+import { conflictStore, leavingStore, meStore } from './stores';
 import { pushUndo, undoEntry } from './undo';
 import { enqueue } from './writes';
 
@@ -30,6 +30,15 @@ function localItem(boardId: string, id: string, b: CreateItem): Item {
   if (b.type === 'note') return { ...base, type: 'note', text: b.text ?? '', color: b.color ?? 'yellow' };
   if (b.type === 'location') return { ...base, type: 'location', lat: b.lat, lng: b.lng, name: b.name ?? '' };
   return { ...base, type: b.type, file: b.file };
+}
+
+/** 卡片退场的动画多长（毫秒），和 styles/items.css 的 .item.leaving 一致 */
+const LEAVE_MS = 160;
+/** 卡片从白板上拿掉之前先缩小淡出：等动画放完再返回 */
+async function leave(ids: string[]) {
+  leavingStore.set(new Set([...leavingStore.get(), ...ids]));
+  await new Promise((r) => setTimeout(r, LEAVE_MS));
+  leavingStore.set(new Set([...leavingStore.get()].filter((id) => !ids.includes(id))));
 }
 
 /** 哪些改动可以撤销，撤销时叫什么 */
@@ -151,6 +160,7 @@ export function createActions(qc: QueryClient) {
   /** 白板上的删除是进废纸篓，可以撤销；废纸篓里的删除是彻底删除 */
   async function removeMany(boardId: string, list: Item[], o: Quiet = {}) {
     if (!list.length) return;
+    await leave(list.map((x) => x.id));
     drop(boardId, list.map((x) => x.id));
     const failed: Item[] = [];
     const done: { original: Item; trashed: Item }[] = [];
@@ -182,6 +192,7 @@ export function createActions(qc: QueryClient) {
 
   /** 挪到另一块白板；从废纸篓里不指定目标就是放回原处 */
   async function move(boardId: string, item: Item, to?: string, opts: Omit<MoveItem, 'to'> = {}, o: Opt = {}) {
+    await leave([item.id]);
     drop(boardId, [item.id]);
     try {
       const r = await enqueue(() => unwrap<{ item: Item; to: string }>(

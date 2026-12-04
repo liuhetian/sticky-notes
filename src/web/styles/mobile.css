@@ -12,6 +12,14 @@
     overflow-x: auto;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+    /* 加到主屏幕后全屏打开时，别被刘海挡住 */
+    padding-top: max(8px, env(safe-area-inset-top));
+    scrollbar-width: none;
+  }
+  .board-icon {
+    width: 30px;
+    height: 30px;
+    margin: -4px -2px -4px -4px;
   }
   .brand {
     padding: 0 4px;
@@ -108,6 +116,11 @@
     transform: none !important;
     &::after {
       display: none;
+    }
+    /* 手指点的地方大一点 */
+    & .ib {
+      width: 36px;
+      height: 36px;
     }
   }
   .fab {

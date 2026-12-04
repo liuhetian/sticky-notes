@@ -268,3 +268,45 @@ button {
   margin: 10px 0 0;
   color: var(--error);
 }
+
+/* ── 按下去的手感：按钮轻轻缩一下 ── */
+.ib,
+.btn,
+.chip,
+.swatch,
+.tb-tool,
+.tb-danger,
+.fab,
+.new-board,
+.tab {
+  transition: scale .12s ease-out;
+  &:active:not(:disabled) {
+    scale: .94;
+  }
+}
+
+/* 加号自己有旋转的过渡（board.css），只补按下 */
+.tb-plus:active {
+  scale: .94;
+}
+
+/* ── 切白板：新旧两块交叉淡入（App.tsx 的 switchBoard） ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .18s;
+}
+
+/* ── 系统开了「减弱动态效果」：动画和过渡都收掉（退场的等待时间照旧，只是不动） ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

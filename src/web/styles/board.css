@@ -269,7 +269,7 @@
   border-radius: 9px;
   background: var(--ink);
   color: #fff;
-  transition: transform .15s;
+  transition: transform .15s, scale .12s ease-out;
   &:hover,
   &[data-state='open'] {
     transform: rotate(90deg);

@@ -70,5 +70,8 @@ export const sketchStore = createStore<{ at: number; pos: { x: number; y: number
 /** 右键菜单里点「编辑」「改名」：让那张卡片进入编辑 */
 export const editStore = createStore<string | null>(null);
 
+/** 正要从这块白板消失的卡片（删除、挪走）：先放一小段缩小淡出，再真的拿掉（state/actions.ts） */
+export const leavingStore = createStore<ReadonlySet<string>>(new Set());
+
 /** 看大图 */
 export const lightboxStore = createStore<FileRef | null>(null);

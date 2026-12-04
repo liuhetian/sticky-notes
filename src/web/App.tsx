@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
 import { FAULTS, fileKind, isAlive, isSystemBoard } from '@/shared/constants';
 import type { Item } from '@/shared/schema';
@@ -20,6 +21,12 @@ import { useActions } from './state/actions';
 import { itemsQuery, useBoards } from './state/queries';
 import { boardStore, faultsStore, jumpStore, meStore, sidebarCollapsedStore, spotlight } from './state/stores';
 import { Logo } from './ui/Logo';
+
+/** 点侧栏切白板：新旧两块交叉淡入（浏览器不支持就直接切） */
+function switchBoard(id: string) {
+  if (!document.startViewTransition) { boardStore.set(id); return; }
+  document.startViewTransition(() => flushSync(() => boardStore.set(id)));
+}
 
 export function App() {
   const [authed, setAuthed] = useState<boolean | null>(null);
@@ -83,7 +90,7 @@ function Main() {
 
   return (
     <div className="shell">
-      <Sidebar boards={boards} current={current.id} onSwitch={boardStore.set} actions={actions}
+      <Sidebar boards={boards} current={current.id} onSwitch={switchBoard} actions={actions}
         renaming={renaming} setRenaming={setRenaming}
         onLogout={async () => { await unwrap(api.logout.$post()).catch(() => {}); location.reload(); }} />
       <section className="main">
