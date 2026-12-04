@@ -1,5 +1,5 @@
 // 从 Logo.tsx 的图形生成图标；只在改图标时跑
-// icon.svg 是浏览器标签页的 favicon，只画便利贴本身，小尺寸更清楚；
+// icon.svg 是浏览器标签页的 favicon，只画标志本身，小尺寸更清楚；
 // PNG 给 PWA 和 iPhone 主屏幕用，垫一块带点阵的纸色底。apple-touch-icon 必须是直角满铺，圆角由 iOS 自己裁
 import { Resvg } from '@resvg/resvg-js';
 import { writeFileSync } from 'node:fs';

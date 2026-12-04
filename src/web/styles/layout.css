@@ -19,17 +19,24 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px 16px;
+  margin-bottom: 8px;
+  padding: 0 6px 16px;
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 1px;
   white-space: nowrap;
+  /* 底下一道手画的波浪线，把名字和白板隔开 */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3c4-2.600 8-2.600 12 0s8 2.600 12 0' fill='none' stroke='%23ddd4c0' stroke-width='1.500' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 24px 6px repeat-x;
 }
 
 .brand-logo {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
+  transition: rotate .25s cubic-bezier(.2, 1.6, .4, 1);
+  .brand:hover & {
+    rotate: -8deg;
+  }
 }
 
 .tabs {
@@ -52,11 +59,13 @@
   &:hover {
     background: var(--side-hover);
   }
+  /* 当前这块：像一张贴歪了一点的黄色小便签 */
   &.on {
-    background: #fff;
+    background: var(--tab-on);
     color: var(--ink);
     font-weight: 600;
-    box-shadow: var(--shadow-edge);
+    box-shadow: 0 1px 2px rgba(90, 67, 32, .14), 0 0 0 1px var(--tab-on-line);
+    rotate: -.8deg;
   }
 }
 
@@ -231,10 +240,9 @@ kbd {
     padding: 14px 8px;
     align-items: center;
     & .brand {
-      padding: 2px 0 12px;
-    }
-    & .brand-logo {
-      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 0 12px;
     }
     & .ib.side-toggle {
       margin: 0;
@@ -242,7 +250,7 @@ kbd {
     & .brand-name,
     & .tab-name,
     & .tab-x,
-    & .new-board span {
+    & .new-board span:not(.ic) {
       display: none;
     }
     & .tabs {
@@ -250,17 +258,17 @@ kbd {
       gap: 6px;
       width: 100%;
     }
+    /* 每一格都是 44px 见方，和上面的标志、下面的按钮排在一条中线上 */
     & .tab {
+      flex: none;
       justify-content: center;
-      padding: 4px;
-      width: 100%;
-    }
-    & .tab.on {
-      background: none;
-      box-shadow: none;
+      padding: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
     }
     & .new-board {
-      width: 40px;
+      width: 44px;
       height: 40px;
       padding: 0;
       justify-content: center;
@@ -301,15 +309,9 @@ kbd {
 @media (min-width: 761px) {
   .side.collapsed {
     & .board-icon {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       margin: 0;
-      border-radius: 13px;
-    }
-    /* 当前这块：贴纸底下垫一块白底 */
-    & .tab.on .board-icon {
-      background: #fff;
-      box-shadow: var(--shadow-edge);
     }
   }
 }

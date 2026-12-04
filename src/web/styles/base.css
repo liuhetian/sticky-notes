@@ -36,6 +36,8 @@
   /* 悬停、浮层 */
   --hover: #f2eee5; /* 图标按钮、操作栏按钮 */
   --side-hover: #f1ede3; /* 侧栏、弹窗（--side 底色）上的 */
+  --tab-on: #fff1ad; /* 侧栏里当前这块白板的底色和细边 */
+  --tab-on-line: #f0dc8c;
   --menu-hover: #f4efe4; /* 菜单项 */
   --line-hover: #d6cdb9;
   --accent-bg: rgba(217, 130, 43, .08); /* 拉框、小地图上的视野框 */

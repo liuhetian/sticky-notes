@@ -22,8 +22,14 @@
     margin: -4px -2px -4px -4px;
   }
   .brand {
+    margin: 0;
     padding: 0 4px;
     font-size: 19px;
+    background: none;
+  }
+  .brand-logo {
+    width: 32px;
+    height: 32px;
   }
   .brand-name,
   .new-board span,
