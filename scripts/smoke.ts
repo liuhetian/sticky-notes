@@ -144,7 +144,7 @@ check('share/location 建位置卡片', sl.type === 'location');
 const sk = (await call('POST', '/share/link', { board: first, url: 'https://example.com/smoke', title: '冒烟：链接' })).data;
 created.push(sk.itemId);
 check('share/link 建链接便利贴', sk.type === 'note');
-let seen = await idsOf(share);
+const seen = await idsOf(share);
 const sfUrl = (await call('POST', '/share/file', { board: first, name: 'IMG_SMOKE', ext: 'png' })).data as string;
 check('share/file 回纯文本地址', typeof sfUrl === 'string' && sfUrl.startsWith('https://'));
 const sfId = await fresh(share, seen);

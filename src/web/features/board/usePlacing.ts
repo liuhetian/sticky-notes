@@ -20,10 +20,10 @@ export function usePlacing(currentView: () => View, items: Item[]) {
     return q;
   };
   /** 视口中间 */
-  const center = (size?: Size): Pos => {
+  const center = (size: Size = NEW_NOTE): Pos => {
     const v = currentView();
     const k = cascade.current++ % 6;
-    return fit({ x: v.x + v.w / 2 - 130 + k * 28, y: v.y + v.h / 2 - 120 + k * 28 }, size);
+    return fit({ x: v.x + v.w / 2 - size.w / 2 + k * 28, y: v.y + v.h / 2 - size.h / 2 + k * 28 }, size);
   };
   /** 粘贴用：鼠标刚在白板上、而且在视口里，就放鼠标那；否则放视口中间 */
   const nearPointer = (size?: Size): Pos => {

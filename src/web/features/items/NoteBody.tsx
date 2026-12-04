@@ -122,10 +122,13 @@ export function NoteEditor({ initial, saved = initial, onDone }: { initial: stri
   const [dirty, setDirty] = useState(initial !== saved);
   // 手机上收起键盘就是失焦、自动保存，用不着按钮
   const mobile = useMobile();
+  // 失焦后是稍等一下才提交的，等的时候可能重渲染过：提交时用最新的 onDone
+  const done = useRef(onDone);
+  done.current = onDone;
   const finish = (text: string | null) => {
     if (finished.current) return;
     finished.current = true;
-    onDone(text);
+    done.current(text);
   };
   const autosize = () => {
     const ta = ref.current!;

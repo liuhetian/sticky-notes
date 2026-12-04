@@ -1,6 +1,6 @@
 // 改文字时别人刚改过：两份并排，自己选
 import type { Actions } from '../../state/actions';
-import { conflictStore } from '../../state/stores';
+import { conflictStore, ttlStore } from '../../state/stores';
 import { Scroll } from '../../ui/Scroll';
 import { Markdown } from '../items/NoteBody';
 import { Shell } from './Shell';
@@ -19,7 +19,7 @@ export function ConflictDialog({ actions }: { actions: Actions }) {
           <div className="dialog-actions">
             <button type="button" className="btn" onClick={close}>用对方的</button>
             <button type="button" className="btn" onClick={() => {
-              actions.create(c.boardId, { type: 'note', text: c.mine, color: c.theirs.color, x: c.theirs.x + 36, y: c.theirs.y + 36 });
+              actions.create(c.boardId, { type: 'note', text: c.mine, color: c.theirs.color, x: c.theirs.x + 36, y: c.theirs.y + 36, ttl: ttlStore.get() });
               close();
             }}>另存为新便利贴</button>
             <button type="button" className="btn primary" onClick={() => {

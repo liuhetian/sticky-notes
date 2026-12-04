@@ -27,10 +27,11 @@ export function DraftNote({ x, y, text = '', color: initialColor, ttl, onSave, o
       <div className="bar">
         {COLORS.map((c) => (
           <button key={c} type="button" className={clsx('swatch', c, c === color && 'on')} title="换颜色" aria-label="换颜色"
-            onClick={(e) => { e.stopPropagation(); setColor(c); }} />
+            // 按下时不让编辑框失焦：失焦就是保存，草稿会带着旧颜色直接存掉
+            onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.stopPropagation(); setColor(c); }} />
         ))}
         <span className="sep" />
-        <IconButton name="trash" title="不要了" className="danger" onClick={onCancel} />
+        <IconButton name="trash" title="不要了" className="danger" keepFocus onClick={onCancel} />
       </div>
       <div className="tape" />
       <NoteEditor initial={text} saved="" onDone={(text) => (text?.trim() ? onSave(text, color) : onCancel())} />

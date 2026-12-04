@@ -105,6 +105,8 @@ export function readChatZip(buf: ArrayBuffer | null, room = Infinity): Chat | nu
   const raw = txts.length ? decode(txts[0][1]) : null;
   if (raw === null || !raw.trim()) return null;
   others += txts.length - 1;
+  // 有没拆的，压缩包就得留在白板上；连它的位置都没有，就不拆了，当普通文件
+  if (others && room < 1) return null;
   const at = (name: string) => { const i = raw.indexOf(name); return i < 0 ? Infinity : i; };
   const parts = entries
     .filter(([n]) => !/\.txt$/i.test(n))

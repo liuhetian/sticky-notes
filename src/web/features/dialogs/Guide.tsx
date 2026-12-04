@@ -1,6 +1,6 @@
 // i 按钮里的说明：做成常见问题，一条一个折叠块，点标题才展开。
-// 快捷指令只写它做什么和接口约定：家里已经有人搭好，其他人靠 iCloud 链接直接添加，不用照着一步步搭带签名的 .shortcut 只能在 Mac 上签，这里写清楚让一个人搭一次，再用 iCloud 链接分享给其他人
-import { isSystemBoard } from '@/shared/constants';
+// 快捷指令只写它做什么和接口约定：家里已经有人搭好，其他人靠 iCloud 链接直接添加，不用照着一步步搭
+import { BOARD_MAX, DAY, MAX_FILE, TRASH_KEEP, isSystemBoard } from '@/shared/constants';
 import type { Board } from '@/shared/schema';
 import { guideStore } from '../../state/stores';
 import type { ReactNode } from 'react';
@@ -26,9 +26,9 @@ export function Guide({ boards }: { boards: Board[] }) {
     <Shell open={open} onClose={() => guideStore.set(false)} className="guide" title="常见问题">
       <Q title="内容会保留多久？删掉的还能找回吗？">
       <ul className="steps">
-        <li>设置里的几项（保留多久、新便利贴的颜色、小地图、自动同步）都只对这台设备生效；手机上没有小地图。</li>
+        <li>设置里的几项（保留多久、新便利贴的颜色、小地图、自动同步、显示故障白板）都只对这台设备生效；手机上没有小地图。</li>
         <li>自动同步默认关：别的设备的改动，切回这个页面或点白板名字旁边的刷新按钮时才看得到。</li>
-        <li>每块白板最多 50 个元素。到期和删除的内容先进废纸篓，30 天后才真正删除，期间可以放回；废纸篓最多留 50 个，超出时最早删的先没。</li>
+        <li>每块白板最多 {BOARD_MAX} 个元素。到期和删除的内容先进废纸篓，{TRASH_KEEP / DAY} 天后才真正删除，期间可以放回；废纸篓最多留 {BOARD_MAX} 个，超出时最早删的先没。</li>
         <li>单个元素的保留时长在右键菜单或卡片右下角的倒计时处改。</li>
       </ul>
       </Q>
@@ -43,7 +43,7 @@ export function Guide({ boards }: { boards: Board[] }) {
         <li>类型用「获取类型」这个动作判断。这次分享里只要有 URL，就只发 URL，文字和文件不发：地图 App 分享地点时会顺带塞名字和小图标，这样白板上只出一张位置卡片。</li>
         <li>共享表单的接收类型不要选「任何」，也别勾「Safari 网页」，否则 Safari 交过来的是整个网页而不是网址。</li>
       </ul>
-      <p className="muted">照片保持原格式，电脑上显示时自动转换；传完之前白板上先有一张「手机那边正在传」的卡片。单个文件最大 100 MB。</p>
+      <p className="muted">照片保持原格式，电脑上显示时自动转换；传完之前白板上先有一张「手机那边正在传」的卡片。单个文件最大 {MAX_FILE / 1024 / 1024} MB。</p>
       </Q>
       <Q title="怎么把手机的当前位置发过来？">
       <p>另建一条快捷指令「发位置到牛牛便利贴」，2 个动作，放在主屏幕或用 Siri 叫它：</p>

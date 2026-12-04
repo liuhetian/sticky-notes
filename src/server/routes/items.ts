@@ -2,13 +2,13 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import * as z from 'zod';
-import { BATCH, TRASH } from '../../shared/constants';
+import { BATCH, ITEM_ID_RE, TRASH } from '../../shared/constants';
 import { CreateItem, MoveItem, PatchItem } from '../../shared/schema';
 import type { Env } from '../env';
 import { clearTrash, createItem, itemOr404, listItems, moveItem, patchItem, pruneTrash, purge, toTrash } from '../services/items';
 import { json } from './util';
 
-const Ids = z.object({ ids: z.string().transform((s) => s.split(',').filter(Boolean)).pipe(z.array(z.string()).min(1).max(BATCH)) });
+const Ids = z.object({ ids: z.string().transform((s) => s.split(',').filter(Boolean)).pipe(z.array(z.string().regex(ITEM_ID_RE)).min(1).max(BATCH)) });
 
 export const items = new Hono<Env>()
   // 同步第一步：只拿 id 和 etag，前端比对后只取变了的

@@ -8,8 +8,11 @@ export function useViewport(scrollRef: RefObject<HTMLElement | null>, canvasRef:
   const scaleRef = useRef(1);
   const pendingScroll = useRef<{ left: number; top: number } | null>(null);
   const frame = useRef(0);
+  // ResizeObserver 的回调是第一次渲染时建的：窗口缩到手机宽度时它要读得到最新的 mobile
+  const mobileRef = useRef(mobile);
+  mobileRef.current = mobile;
   /** 手机上没有缩放 */
-  const now = () => (mobile ? 1 : scaleRef.current);
+  const now = () => (mobileRef.current ? 1 : scaleRef.current);
 
   const current = (): View => {
     const el = scrollRef.current!;
@@ -42,7 +45,7 @@ export function useViewport(scrollRef: RefObject<HTMLElement | null>, canvasRef:
     const el = scrollRef.current!, p = pendingScroll.current;
     if (p) { el.scrollLeft = p.left; el.scrollTop = p.top; pendingScroll.current = null; }
     setView(current());
-  }, [scale]);
+  }, [scale, mobile]);
 
   /** 以指定的屏幕点为中心缩放：缩放后那一点下面还是同一块画布；不给点就以视口中心 */
   const zoomTo = (next: number, clientX?: number, clientY?: number) => {

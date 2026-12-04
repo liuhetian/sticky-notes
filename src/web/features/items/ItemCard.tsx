@@ -129,7 +129,8 @@ export const ItemCard = memo(function ItemCard({ item, boardId, boards, actions,
             )}
             <ReminderPopover remindAt={remindOn ? item.remindAt : null} onSet={(t) => patch({ remindAt: t })}
               trigger={<button type="button" className="ib" title="到点提醒" aria-label="到点提醒"><Icon name="bell" /></button>} />
-            <IconButton name="trash" title="删除（进废纸篓）" className="danger" onClick={() => actions.remove(boardId, item)} />
+            {/* keepFocus：正在编辑时点删除，编辑框不失焦，改到一半的字不会在删掉以后又发出去 */}
+            <IconButton name="trash" title="删除（进废纸篓）" className="danger" keepFocus onClick={() => actions.remove(boardId, item)} />
           </>
         )}
       </div>

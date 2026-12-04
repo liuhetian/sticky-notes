@@ -51,6 +51,7 @@ export function useUploader(onDone: (boardId: string, file: FileRef, meta: Uploa
       if (!file) return;
       const key = (res.body as { key?: string } | undefined)?.key;
       if (key) await onDone(file.meta.boardId, { id: key, name: file.name!, size: file.size!, mime: file.type }, file.meta);
+      else toast.error(`「${file.name}」传上去了，却没拿到文件 ID，卡片没建成`);
       finish(file);
     };
     const failed = (file: File_ | undefined, err: { message: string }) => {

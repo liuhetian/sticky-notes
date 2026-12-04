@@ -40,7 +40,7 @@ export function Sidebar({ boards, current, onSwitch, actions, renaming, setRenam
                 onFocus={(e) => e.currentTarget.select()}
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') e.currentTarget.blur();
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur();
                   if (e.key === 'Escape') { e.currentTarget.value = b.name; e.currentTarget.blur(); }
                 }}
                 onBlur={(e) => {

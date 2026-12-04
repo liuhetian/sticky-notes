@@ -14,7 +14,7 @@ export const itemBase = (o: { id: string; boardId: string; x: number; y: number;
 /**
  * 把一次改动合并进元素：只改这次带来的、而且这种元素有的字段（rev、updatedAt 由调用方管）。
  * 内容（文字、地名）真的变了才算编辑，记下 by 是谁改的；拖动、换颜色、保留时长、提醒、连线不算。
- * 设了提醒就重新等着响；提醒比到期还晚时，到期往后推到提醒后一天
+ * 设了提醒就重新等着响；还没点「知道了」的提醒比到期还晚时，到期往后推到提醒后一天
  */
 export function mergePatch(prev: Item, p: PatchItem, now: number, by: string): Item {
   const next: Item = { ...prev };
@@ -37,6 +37,6 @@ export function mergePatch(prev: Item, p: PatchItem, now: number, by: string): I
     const seen = new Set<string>();
     next.links = p.links.filter((l) => l.to !== next.id && !seen.has(l.id) && !!seen.add(l.id));
   }
-  if (next.remindAt !== null && next.expiresAt !== null && next.expiresAt < next.remindAt + DAY) next.expiresAt = next.remindAt + DAY;
+  if (next.remindAt !== null && !next.remindDone && next.expiresAt !== null && next.expiresAt < next.remindAt + DAY) next.expiresAt = next.remindAt + DAY;
   return next;
 }

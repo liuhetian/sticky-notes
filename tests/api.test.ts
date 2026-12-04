@@ -564,6 +564,29 @@ describe('每天的清理', () => {
     expect(r.data).toMatchObject({ trashPruned: 3, done: true });
     expect(await t.itemsOf('trash')).toHaveLength(BOARD_MAX);
   });
+  it('列完名字后元素被挪走（读不到）：它的文件不当成没人引用，这一轮不删文件', async () => {
+    const [a, b] = await t.boardIds();
+    const fid = newFileId(Date.now() - 3 * DAY);
+    t.files.upload(fid, 'hello');
+    const it = (await t.call('POST', `/boards/${a}/items`, { type: 'file', file: { id: fid, name: 'a.bin', size: 5, mime: '' }, x: 100, y: 100 })).data;
+    // 模拟并发：清理刚列完全站的名字，这个元素就被挪到另一块白板
+    const list = t.blob.list.bind(t.blob);
+    let moved = false;
+    t.blob.list = async (o) => {
+      const r = await list(o);
+      if (!moved && o.prefix === 'items/') {
+        moved = true;
+        const from = `items/${a}/${it.id}.json`, v = t.blob.data.get(from)!;
+        t.blob.data.delete(from);
+        t.blob.data.set(`items/${b}/${it.id}.json`, { ...v, body: JSON.stringify({ ...JSON.parse(v.body), boardId: b }) });
+      }
+      return r;
+    };
+    let r = await t.call('POST', '/cron/cleanup', undefined, {});
+    for (let n = 0; !r.data.done && n < 20; n++) r = await t.call('POST', '/cron/cleanup', undefined, {});
+    expect(r.data).toMatchObject({ orphanFiles: 0, done: true });
+    expect(await t.files.size(fid)).toBe(5);
+  });
 });
 
 describe('一次读完整块白板', () => {
@@ -572,6 +595,7 @@ describe('一次读完整块白板', () => {
     expect((await t.call('GET', `/boards/${b}/items`)).status).toBe(400);
     const ids = Array.from({ length: BATCH + 1 }, () => newId()).join(',');
     expect((await t.call('GET', `/boards/${b}/items?ids=${ids}`)).status).toBe(400);
+    expect((await t.call('GET', `/boards/${b}/items?ids=../boards`)).status).toBe(400);
   });
   it('清空废纸篓一次删一批，接着调到删完', async () => {
     const b = await t.firstBoard();

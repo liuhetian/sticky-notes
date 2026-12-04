@@ -1,6 +1,5 @@
 // 电脑上的快捷键：V / H 切工具，按住空格临时变抓手，Delete 删所选，Esc 取消，Ctrl/Cmd+Z 撤销
 import { isTyping, useEvent } from '../../lib/hooks';
-import { sketchStore } from '../../state/stores';
 import { undoLast } from '../../state/undo';
 
 export function useShortcuts(enabled: boolean, on: {
@@ -12,8 +11,8 @@ export function useShortcuts(enabled: boolean, on: {
   escape: () => void;
 }) {
   useEvent<KeyboardEvent>(window, 'keydown', (e) => {
-    // 正在打字时这些键都归输入框（Ctrl+Z 撤销的是打的字）；画布编辑器开着时归它
-    if (isTyping(e.target) || sketchStore.get()) return;
+    // 正在打字时这些键都归输入框（Ctrl+Z 撤销的是打的字）；开着弹窗（画布编辑器、看大图、翻看文档、常见问题、冲突）时归弹窗
+    if (isTyping(e.target) || document.querySelector('[role="dialog"]')) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key.toLowerCase();

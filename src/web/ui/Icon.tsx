@@ -14,7 +14,6 @@ const PATHS = {
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
   note: '<path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/>',
-  phone: '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
   pointer: '<path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/>',
   hand: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-5"/><path d="M12 8h.01"/>',
@@ -40,9 +39,11 @@ export function Icon({ name }: { name: IconName }) {
   return <span className="ic"><svg viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: PATHS[name] }} /></span>;
 }
 
-export function IconButton({ name, title, onClick, className = '' }: { name: IconName; title: string; onClick?: () => void; className?: string }) {
+/** keepFocus：按下时不抢焦点。编辑框旁边的按钮用它，免得编辑框先失焦、把正在写的存了 */
+export function IconButton({ name, title, onClick, className = '', keepFocus }: { name: IconName; title: string; onClick?: () => void; className?: string; keepFocus?: boolean }) {
   return (
     <button type="button" className={`ib ${className}`} title={title} aria-label={title}
+      onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
       onClick={(e) => { e.stopPropagation(); onClick?.(); }}>
       <Icon name={name} />
     </button>

@@ -18,7 +18,7 @@ import { useUploader } from './features/upload/useUploader';
 import { useDailyCleanup } from './state/cleanup';
 import { useActions } from './state/actions';
 import { itemsQuery, useBoards } from './state/queries';
-import { boardStore, faultsStore, jumpStore, meStore, spotlight } from './state/stores';
+import { boardStore, faultsStore, jumpStore, meStore, sidebarCollapsedStore, spotlight } from './state/stores';
 import { Logo } from './ui/Logo';
 
 export function App() {
@@ -90,7 +90,7 @@ function Main() {
         <BoardView key={current.id} board={current} boards={boards} actions={actions} upload={upload} />
         {/* 没有顶栏：白板名字浮在画布左上角；关着自动同步时旁边有刷新按钮 */}
         <div className="title-float">
-          <h1 className="board-title" title={renamable ? '双击改名' : undefined} onDoubleClick={() => renamable && setRenaming(current.id)}>{current.name}</h1>
+          <h1 className="board-title" title={renamable ? '双击改名' : undefined} onDoubleClick={() => { if (renamable) { sidebarCollapsedStore.set(false); setRenaming(current.id); } }}>{current.name}</h1>
           <RefreshButton boardId={current.id} />
         </div>
       </section>

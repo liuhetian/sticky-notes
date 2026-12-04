@@ -1,6 +1,7 @@
 // 把 build/（dist 静态页 + 打好的边缘函数 + edgeone.json）部署到 Makers 项目。
 // 平台上不装依赖、不构建，产物在本地 npm run build 好
 import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { PROJECT, SITE } from './lib/config';
 import { findProject, makersClient } from './lib/tencent';
 
@@ -15,7 +16,7 @@ const project = await findProject(makers, PROJECT);
 if (!project) throw new Error(`没有项目 ${PROJECT}，先 npm run setup`);
 const d = await makers.deployments.deploy({
   projectId: project.projectId,
-  artifact: { directory: new URL('../build', import.meta.url).pathname },
+  artifact: { directory: fileURLToPath(new URL('../build', import.meta.url)) },
   wait: true,
   onStatusChange: (e) => console.log('  部署状态：', e.deployment.status),
 });

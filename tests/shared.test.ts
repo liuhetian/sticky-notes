@@ -194,6 +194,8 @@ describe('合并改动（前后端同一套）', () => {
   it('设了提醒就重新等着响；提醒比到期还晚时，到期推到提醒后一天', () => {
     expect(mergePatch({ ...note, remindDone: true }, { remindAt: 3 * DAY }, 0, 'niuniu')).toMatchObject({ remindAt: 3 * DAY, remindDone: false, expiresAt: 4 * DAY });
     expect(mergePatch(note, { ttl: 600 }, 1000, 'niuniu')).toMatchObject({ expiresAt: 1000 + 600_000 });
+    // 已经点了「知道了」的提醒不再把到期往后推
+    expect(mergePatch({ ...note, remindAt: 3 * DAY, remindDone: true }, { ttl: 600 }, 1000, 'niuniu')).toMatchObject({ expiresAt: 1000 + 600_000 });
   });
   it('连线去掉重复的和连自己的', () => {
     const l = (id: string, to: string) => ({ id, to });

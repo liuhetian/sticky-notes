@@ -70,6 +70,7 @@ function Editor({ bg, onCancel, onDone }: { bg?: { id: string; name: string }; o
   useEffect(() => {
     if (!bg) return;
     let alive = true;
+    const fail = () => { if (alive) { toast.error('这张图读不出来，没法在上面画'); onCancel(); } };
     readableUrl(bg).then((url) => {
       const im = new Image();
       im.onload = () => {
@@ -78,9 +79,9 @@ function Editor({ bg, onCancel, onDone }: { bg?: { id: string; name: string }; o
         img.current = im;
         setSize({ w: Math.round(im.naturalWidth * k), h: Math.round(im.naturalHeight * k) });
       };
-      im.onerror = () => { toast.error('这张图读不出来，没法在上面画'); onCancel(); };
+      im.onerror = fail;
       im.src = url;
-    });
+    }, fail);
     return () => { alive = false; };
   }, [bg]);
 
@@ -156,7 +157,7 @@ function Editor({ bg, onCancel, onDone }: { bg?: { id: string; name: string }; o
   const clear = () => { setStrokes([]); rebuild([]); };
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } };
+    const key = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   });
