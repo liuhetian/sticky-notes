@@ -44,7 +44,7 @@ description: "牛牛便利贴的开发说明：一次请求从静态文件到边
 - **AI 的密码是在 `requireAuth` 里按路径前缀拦的**（`src/server/auth.ts:62`），不是按路由：AI 入口下新挂的路由自动对 AI 的密码开放，包括复用的上传和下载
 - **直接 `fetch` 本站接口要用 `apiFetch`**，不然失败记不到。`<img src>` 加载的图片和 COS 直传失败都记不到
 - **故障白板是系统白板**（`src/shared/constants.ts:4`）：和废纸篓一样不能删、改名、往上贴，第一次读白板列表时和别的白板一起建好（`src/server/repo/db.ts:24`）。一次上报只读一遍整块白板，挑最早的删、挑空位都用这一份，约 55 个请求
-- **`npm run dev` 的 `/api` 连的是线上**（`vite.config.ts:11`）
+- **`npm run dev` 的 `/api` 连的是线上**（`vite.config.ts:13`）。前端源码 `src/web/api/` 的地址也是 `/api/` 开头，代理按后缀放过 `.ts`、`.tsx`，不然页面是空白
 
 ## 代码地图
 
